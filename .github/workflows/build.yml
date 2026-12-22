@@ -1,0 +1,5 @@
+      - name: Gradle ruxsatini berish
+        run: cd src && chmod +x gradlew
+
+      - name: APK yig'ish (Debug)
+        run: cd src && ./gradlew assembleDebug
