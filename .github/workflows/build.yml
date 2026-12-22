@@ -1,5 +1,38 @@
-      - name: Gradle ruxsatini berish
-        run: cd src && chmod +x gradlew
+name: Build Android APK
 
-      - name: APK yig'ish (Debug)
-        run: cd src && ./gradlew assembleDebug
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Kodni yuklab olish
+        uses: actions/checkout@v4
+
+      - name: Java 17 o'rnatish
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Loyihani tekshirish va APK yig'ish
+        run: |
+          GRADLEW_PATH=$(find . -name "gradlew" | head -n 1)
+          if [ -z "$GRADLEW_PATH" ]; then
+            echo "XATO: Loyihada gradlew fayli umuman yo'q! Repozitoriydagi fayllar ro'yxati:"
+            ls -la
+            exit 1
+          fi
+          cd "$(dirname "$GRADLEW_PATH")"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Tayyor APK ni saqlash
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: "**/build/outputs/apk/debug/*.apk"
